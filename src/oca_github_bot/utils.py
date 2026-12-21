@@ -7,8 +7,6 @@ import shlex
 import time
 from collections.abc import Sequence
 
-from . import config
-
 # Max size allowed by github for label name
 _MAX_LABEL_SIZE = 50
 # Size of the hash, added at the end of the label name
@@ -17,8 +15,12 @@ _HASH_SIZE = 5
 
 
 def hide_secrets(s: str) -> str:
-    # TODO do we want to hide other secrets ?
-    return s.replace(config.GITHUB_TOKEN, "***")
+    # imported here to avoid a circular import
+    from . import github
+
+    for token in github.known_tokens():
+        s = s.replace(token, "***")
+    return s
 
 
 def retry_on_exception(

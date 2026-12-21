@@ -32,9 +32,9 @@ async def webhook(request):
         request.headers, body, secret=config.GITHUB_SECRET
     )
     async with aiohttp.ClientSession() as session:
-        gh = gh_aiohttp.GitHubAPI(
-            session, config.GITHUB_LOGIN, oauth_token=config.GITHUB_TOKEN
-        )
+        # Handlers only enqueue tasks, they do not call the GitHub API,
+        # so no credentials are needed here.
+        gh = gh_aiohttp.GitHubAPI(session, config.GITHUB_LOGIN or "oca-github-bot")
         await router.dispatch(event, gh)
 
     return web.Response(status=200)

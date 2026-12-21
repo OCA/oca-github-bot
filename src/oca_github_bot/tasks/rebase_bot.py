@@ -1,7 +1,7 @@
 # Copyright (c) ForgeFlow, S.L. 2021
 # Distributed under the MIT License (http://opensource.org/licenses/MIT).
 
-from .. import config, github
+from .. import github
 from ..config import switchable
 from ..manifest import user_can_push
 from ..process import CalledProcessError, check_call
@@ -14,7 +14,7 @@ _logger = getLogger(__name__)
 @task()
 @switchable("rebase_bot")
 def rebase_bot_start(org, repo, pr, username, dry_run=False):
-    with github.login() as gh:
+    with github.login(org) as gh:
         gh_pr = gh.pull_request(org, repo, pr)
         target_branch = gh_pr.base.ref
         remote = gh_pr.head._repo_owner
@@ -76,7 +76,9 @@ def rebase_bot_start(org, repo, pr, username, dry_run=False):
                             "set-url",
                             "--push",
                             remote,
-                            f"https://{config.GITHUB_TOKEN}@github.com/{remote}/{repo}",
+                            github.git_url_with_token(
+                                remote, repo, token=github.get_token(org)
+                            ),
                         ],
                         cwd=clone_dir,
                     )

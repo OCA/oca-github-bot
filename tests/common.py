@@ -40,5 +40,5 @@ def set_config(**kwargs):
     try:
         yield
     finally:
-        for key in saved:
-            setattr(config, key, kwargs[key])
+        for key, value in saved.items():
+            setattr(config, key, value)

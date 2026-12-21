@@ -25,7 +25,7 @@ READY_TO_MERGE_COMMENT = (
 @switchable()
 def tag_ready_to_merge(org, repo=None, dry_run=False):
     """Add the ``ready to merge`` tag to all PRs where conditions are met."""
-    with github.login() as gh:
+    with github.login(org) as gh:
         max_created = datetime.now(tz=UTC) - timedelta(days=MIN_PR_AGE)
         query = [
             "type:pr",

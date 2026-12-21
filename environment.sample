@@ -11,10 +11,16 @@
 
 # GitHub webhook secret
 GITHUB_SECRET=
-# GitHub login the bot uses to perform GitHub activites
-GITHUB_LOGIN=
-# GitHub oauth token
+# GitHub login the bot uses to perform GitHub activites (optional)
+#GITHUB_LOGIN=
+# GitHub oauth token (personal access token). Not needed when using a GitHub App.
 GITHUB_TOKEN=
+# GitHub App authentication (takes precedence over GITHUB_TOKEN when set).
+# The private key is the PEM content (newlines may be written as \n),
+# or alternatively a path to the .pem file.
+#GITHUB_APP_ID=
+#GITHUB_APP_PRIVATE_KEY=
+#GITHUB_APP_PRIVATE_KEY_PATH=
 # Coma separated list of github organisations names (for organization wide scheduled tasks)
 #GITHUB_ORG=
 # Git name and email used for creating commits (default: user git config,
