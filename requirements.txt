@@ -36,7 +36,6 @@ mdurl==0.1.2
 more-itertools==11.2.1
 multidict==7.2.1
 nh3==0.3.7
-odoorpc==0.10.1
 packaging==26.3
 prometheus-client==0.26.0
 prompt-toolkit==3.0.53

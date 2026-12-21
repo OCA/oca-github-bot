@@ -1,0 +1,1 @@
+Remove the unused odoorpc client, its ODOO_URL/ODOO_DB/ODOO_LOGIN/ODOO_PASSWORD settings and the odoorpc dependency.
