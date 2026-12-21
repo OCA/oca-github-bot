@@ -59,7 +59,8 @@ DRY_RUN = os.environ.get("DRY_RUN", "").lower() in ("1", "true", "yes")
 # Available tasks:
 #  delete_branch,tag_approved,tag_ready_to_merge,gen_addons_table,
 #  gen_addons_readme,gen_addons_icon,setuptools_odoo,merge_bot,tag_needs_review,
-#  migration_issue_bot,whool_init,gen_metapackage,label_modified_addons
+#  migration_issue_bot,whool_init,gen_metapackage,label_modified_addons,
+#  first_contribution
 BOT_TASKS = os.environ.get("BOT_TASKS", "all").split(",")
 
 BOT_TASKS_DISABLED = os.environ.get("BOT_TASKS_DISABLED", "").split(",")
@@ -133,6 +134,11 @@ OCABOT_EXTRA_DOCUMENTATION = os.environ.get(
 )
 
 ADOPT_AN_ADDON_MENTION = os.environ.get("ADOPT_AN_ADDON_MENTION")
+
+# Label added to the PRs of first time contributors (empty to disable).
+FIRST_CONTRIBUTION_LABEL = os.environ.get(
+    "FIRST_CONTRIBUTION_LABEL", "First Time Contribution"
+)
 
 MAINTAINER_CHECK_ODOO_RELEASES = (
     os.environ.get("MAINTAINER_CHECK_ODOO_RELEASES")
