@@ -18,7 +18,7 @@ _logger = getLogger(__name__)
 @task()
 @switchable("mention_maintainer")
 def mention_maintainer(org, repo, pr, dry_run=False):
-    with github.login() as gh:
+    with github.login(org) as gh:
         gh_pr = gh.pull_request(org, repo, pr)
         target_branch = gh_pr.base.ref
         with github.temporary_clone(org, repo, target_branch) as clonedir:

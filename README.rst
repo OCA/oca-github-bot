@@ -181,6 +181,12 @@ Here is a recommended procedure to test locally:
   * Optionally, you can name the file ``.env`` to have it automatically loaded by docker compose and also some terminal programs
   * ``GITHUB_SECRET``: the secret you chose when creating the webhook on Github.
   * ``GITHUB_TOKEN``: create a classic token with the appropriate ``repo`` permissions. For example if your repository is public you can simply choose "public repo" .
+  * Alternatively, authenticate as a GitHub App: create an App with Repository permissions
+    Contents, Issues, Pull requests (read & write), Checks, Commit statuses, Metadata (read)
+    and Organization permission Members (read), subscribe it to the same events as the webhook,
+    install it on your organization(s), and set ``GITHUB_APP_ID`` and ``GITHUB_APP_PRIVATE_KEY``
+    (or ``GITHUB_APP_PRIVATE_KEY_PATH``). Installation tokens are obtained and renewed automatically
+    per organization. Limitation: the ``rebase`` command cannot push to contributors' forks with an App.
 * Load ``environment`` in your shell, for instance with bash:
 
   .. code::

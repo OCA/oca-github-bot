@@ -198,7 +198,7 @@ def _merge_bot_merge_pr(org, repo, merge_bot_branch, cwd, dry_run=False):
     _git_delete_branch("origin", merge_bot_branch, cwd=cwd)
 
     # notify sucessful merge in PR comments and labels
-    with github.login() as gh:
+    with github.login(org) as gh:
         gh_pr = gh.pull_request(org, repo, pr)
         gh_repo = gh.repository(org, repo)
         merge_sha = github.git_get_head_sha(cwd=cwd)
@@ -249,7 +249,7 @@ def merge_bot_start(
     intro_message=None,
     merge_strategy=MergeStrategy.merge,
 ):
-    with github.login() as gh:
+    with github.login(org) as gh:
         gh_pr = gh.pull_request(org, repo, pr)
         target_branch = gh_pr.base.ref
         merge_bot_branch = make_merge_bot_branch(
@@ -413,7 +413,7 @@ def merge_bot_status(org, repo, merge_bot_branch, sha):
                 # does not correspond to the last commit of the bot, ignore it
                 return
             pr, _, username, _ = parse_merge_bot_branch(merge_bot_branch)
-            with github.login() as gh:
+            with github.login(org) as gh:
                 gh_repo = gh.repository(org, repo)
                 gh_pr = gh.pull_request(org, repo, pr)
                 gh_commit = github.gh_call(gh_repo.commit, sha)

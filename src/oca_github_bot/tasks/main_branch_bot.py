@@ -149,7 +149,7 @@ def main_branch_bot(org, repo, branch, build_wheels, dry_run=False):
 
 @task()
 def main_branch_bot_all_repos(org, build_wheels, dry_run=False):
-    with github.login() as gh:
+    with github.login(org) as gh:
         for repo in gh.repositories_by(org):
             if repo.fork:
                 continue

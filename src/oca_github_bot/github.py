@@ -6,11 +6,16 @@ import logging
 import os
 import shutil
 import tempfile
+import threading
+import time
 from contextlib import contextmanager
+from datetime import datetime
 from pathlib import Path
 
 import appdirs
 import github3
+import jwt
+import requests
 from celery.exceptions import Retry
 
 from . import config
@@ -20,15 +25,98 @@ from .utils import retry_on_exception
 _logger = logging.getLogger(__name__)
 
 
+_GITHUB_API = "https://api.github.com"
+# Renew installation tokens when they expire in less than this many seconds
+_TOKEN_REFRESH_MARGIN = 300
+
+_installation_tokens = {}  # org (lower case) -> (token, expires_at timestamp)
+_installation_tokens_lock = threading.Lock()
+
+
+def _app_private_key():
+    if config.GITHUB_APP_PRIVATE_KEY:
+        return config.GITHUB_APP_PRIVATE_KEY.replace("\\n", "\n")
+    if config.GITHUB_APP_PRIVATE_KEY_PATH:
+        return Path(config.GITHUB_APP_PRIVATE_KEY_PATH).read_text()
+    return None
+
+
+def is_app_mode():
+    """True if the bot must authenticate as a GitHub App."""
+    return bool(config.GITHUB_APP_ID and _app_private_key())
+
+
+def _app_jwt():
+    now = int(time.time())
+    payload = {"iat": now - 60, "exp": now + 9 * 60, "iss": str(config.GITHUB_APP_ID)}
+    return jwt.encode(payload, _app_private_key(), algorithm="RS256")
+
+
+def _app_request(method, path, **kwargs):
+    headers = {
+        "Authorization": f"Bearer {_app_jwt()}",
+        "Accept": "application/vnd.github+json",
+    }
+    return requests.request(
+        method, _GITHUB_API + path, headers=headers, timeout=30, **kwargs
+    )
+
+
+def _fetch_installation_token(org):
+    """Return (token, expires_at) for the App installation of ``org``."""
+    for kind in ("orgs", "users"):
+        r = _app_request("GET", f"/{kind}/{org}/installation")
+        if r.status_code != 404:
+            break
+    r.raise_for_status()
+    installation_id = r.json()["id"]
+    r = _app_request("POST", f"/app/installations/{installation_id}/access_tokens")
+    r.raise_for_status()
+    data = r.json()
+    expires_at = datetime.fromisoformat(data["expires_at"].replace("Z", "+00:00"))
+    return data["token"], expires_at.timestamp()
+
+
+def get_token(org):
+    """Return a GitHub token valid for ``org``.
+
+    With a GitHub App, this is a (cached) installation token, otherwise
+    the personal access token.
+    """
+    if not is_app_mode():
+        return config.GITHUB_TOKEN
+    key = org.lower()
+    with _installation_tokens_lock:
+        cached = _installation_tokens.get(key)
+        if cached and cached[1] - time.time() > _TOKEN_REFRESH_MARGIN:
+            return cached[0]
+        token, expires_at = _fetch_installation_token(org)
+        _installation_tokens[key] = (token, expires_at)
+        return token
+
+
+def known_tokens():
+    """All the tokens currently in use, to be hidden from logs."""
+    tokens = [config.GITHUB_TOKEN]
+    with _installation_tokens_lock:
+        tokens.extend(t for t, _ in _installation_tokens.values())
+    return [t for t in tokens if t]
+
+
+def git_url_with_token(org, repo, token=None):
+    token = token or get_token(org)
+    return f"https://x-access-token:{token}@github.com/{org}/{repo}"
+
+
 @contextmanager
-def login():
+def login(org):
     """GitHub login as decorator so a pool can be implemented later."""
-    yield github3.login(token=config.GITHUB_TOKEN)
+    yield github3.login(token=get_token(org))
 
 
 @contextmanager
 def repository(org, repo):
-    with login() as gh:
+    with login(org) as gh:
         yield gh.repository(org, repo)
 
 
@@ -69,7 +157,7 @@ def temporary_clone(org, repo, branch):
         os.makedirs(repo_cache_dir)
         check_call(["git", "init", "--bare"], cwd=repo_cache_dir)
     repo_url = f"https://github.com/{org}/{repo}"
-    repo_url_with_token = f"https://{config.GITHUB_TOKEN}@github.com/{org}/{repo}"
+    repo_url_with_token = git_url_with_token(org, repo)
     # fetch all branches into cache
     fetch_cmd = [
         "git",

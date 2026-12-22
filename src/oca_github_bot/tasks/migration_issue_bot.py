@@ -94,7 +94,7 @@ def _mark_migration_done_in_migration_issue(gh_repo, target_branch, gh_pr):
 @task()
 @switchable("migration_issue_bot")
 def migration_issue_start(org, repo, pr, username, module=None, dry_run=False):
-    with github.login() as gh:
+    with github.login(org) as gh:
         gh_pr = gh.pull_request(org, repo, pr)
         gh_repo = gh.repository(org, repo)
         target_branch = gh_pr.base.ref
