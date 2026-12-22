@@ -43,11 +43,6 @@ GITHUB_ORG = (
 GIT_NAME = os.environ.get("GIT_NAME")
 GIT_EMAIL = os.environ.get("GIT_EMAIL")
 
-ODOO_URL = os.environ.get("ODOO_URL")
-ODOO_DB = os.environ.get("ODOO_DB")
-ODOO_LOGIN = os.environ.get("ODOO_LOGIN")
-ODOO_PASSWORD = os.environ.get("ODOO_PASSWORD")
-
 BROKER_URI = os.environ.get("BROKER_URI", os.environ.get("REDIS_URI", "redis://queue"))
 
 SENTRY_DSN = os.environ.get("SENTRY_DSN")

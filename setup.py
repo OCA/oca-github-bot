@@ -28,8 +28,6 @@ setup(
         # celery and celery monitoring for the task queue
         "flower",
         "celery[redis]",
-        # Odoo
-        "odoorpc",
         # Sentry SDK (<2 because we use an old version of self-hosted Sentry)
         "sentry-sdk[celery]<2",
         # twine to check and upload wheels
