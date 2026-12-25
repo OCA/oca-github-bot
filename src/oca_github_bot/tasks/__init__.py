@@ -2,6 +2,7 @@
 # Distributed under the MIT License (http://opensource.org/licenses/MIT).
 
 from . import (
+    first_contribution,
     heartbeat,
     label_modified_addons,
     main_branch_bot,

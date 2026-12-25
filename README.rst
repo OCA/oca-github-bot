@@ -33,6 +33,13 @@ Mention declared maintainers that addons they maintain are being modified.
 
 Comment with a call for maintainers if there are no declared maintainer.
 
+If it is the first pull request of the author in the repository, set the
+``First Time Contribution`` label (``FIRST_CONTRIBUTION_LABEL``, empty to disable)
+and welcome them with the content of ``.github/FIRST_CONTRIBUTION.md`` of the
+repository (on the target branch), falling back to the same file in the
+``.github`` repository of the organization. ``{author}`` is replaced by the author
+login. Without such a file, no comment is posted.
+
 On pull request close
 ---------------------
 
